@@ -19,8 +19,37 @@
             --bg: #f1f5f9;
             --card: #ffffff;
             --text: #1e293b;
+            --heading: #0f172a;
+            --label: #334155;
             --muted: #64748b;
             --border: #e2e8f0;
+            --input-bg: #ffffff;
+            --input-border: #cbd5e1;
+            --preset-bg: #eff6ff;
+            --preset-text: #1d4ed8;
+            --preset-border: #bfdbfe;
+            --preset-hover: #dbeafe;
+            --sec-btn-bg: #e2e8f0;
+            --sec-btn-text: #1e293b;
+            --sec-btn-hover: #cbd5e1;
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #e2e8f0;
+            --heading: #f8fafc;
+            --label: #cbd5e1;
+            --muted: #94a3b8;
+            --border: #334155;
+            --input-bg: #0f172a;
+            --input-border: #475569;
+            --preset-bg: #1e3a8a;
+            --preset-text: #bfdbfe;
+            --preset-border: #2563eb;
+            --preset-hover: #1d4ed8;
+            --sec-btn-bg: #334155;
+            --sec-btn-text: #f1f5f9;
+            --sec-btn-hover: #475569;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -29,28 +58,32 @@
             color: var(--text);
             line-height: 1.65;
             padding: 20px;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
         .container { max-width: 880px; margin: 0 auto; }
         header {
             position: relative;
             text-align: center;
             margin-bottom: 24px;
-            padding: 36px 20px 28px;
+            padding: 44px 20px 28px;
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%);
             color: white;
             border-radius: 14px;
-            box-shadow: 0 6px 18px rgba(30, 58, 138, 0.2);
+            box-shadow: 0 6px 18px rgba(30, 58, 138, 0.25);
         }
-        .lang-switcher {
+        .top-controls {
             position: absolute;
             top: 14px;
             right: 16px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
         }
-        [dir="rtl"] .lang-switcher {
+        [dir="rtl"] .top-controls {
             right: auto;
             left: 16px;
         }
-        .lang-switcher select {
+        .top-controls select, .theme-btn {
             background: rgba(255, 255, 255, 0.15);
             color: white;
             border: 1px solid rgba(255, 255, 255, 0.35);
@@ -60,8 +93,13 @@
             font-weight: 600;
             cursor: pointer;
             width: auto;
+            margin: 0;
+            transition: background 0.15s ease;
         }
-        .lang-switcher select option {
+        .theme-btn:hover, .top-controls select:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+        .top-controls select option {
             background: #1e293b;
             color: white;
         }
@@ -76,9 +114,9 @@
         }
         .presets span { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
         .preset-btn {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
+            background: var(--preset-bg);
+            color: var(--preset-text);
+            border: 1px solid var(--preset-border);
             padding: 6px 12px;
             border-radius: 20px;
             font-size: 0.85rem;
@@ -88,14 +126,15 @@
             margin: 0;
             transition: all 0.15s ease;
         }
-        .preset-btn:hover { background: #dbeafe; transform: translateY(-1px); }
+        .preset-btn:hover { background: var(--preset-hover); transform: translateY(-1px); }
         .card {
             background: var(--card);
             padding: 26px;
             border-radius: 14px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
             margin-bottom: 22px;
             border: 1px solid var(--border);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
         }
         .form-grid {
             display: grid;
@@ -107,21 +146,22 @@
             font-weight: 600;
             margin-bottom: 6px;
             font-size: 0.88rem;
-            color: #334155;
+            color: var(--label);
         }
         input, select {
             width: 100%;
             padding: 10px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--input-border);
             border-radius: 8px;
             font-size: 0.95rem;
-            background-color: #fff;
-            transition: border-color 0.15s;
+            background-color: var(--input-bg);
+            color: var(--text);
+            transition: border-color 0.15s, background-color 0.25s ease;
         }
         input:focus, select:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
         }
         .submit-btn {
             width: 100%;
@@ -179,8 +219,8 @@
         }
         .btn-s3 { background-color: var(--success); color: white; }
         .btn-s3:hover { background-color: var(--success-dark); }
-        .btn-secondary { background-color: #e2e8f0; color: #1e293b; }
-        .btn-secondary:hover { background-color: #cbd5e1; }
+        .btn-secondary { background-color: var(--sec-btn-bg); color: var(--sec-btn-text); }
+        .btn-secondary:hover { background-color: var(--sec-btn-hover); }
         .badge-cache {
             background-color: #fef3c7;
             color: #92400e;
@@ -193,15 +233,17 @@
             background: var(--card);
             padding: 24px;
             border-radius: 14px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
             margin-bottom: 18px;
+            border: 1px solid var(--border);
             border-inline-start: 5px solid var(--primary);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
         }
         .section-card:nth-child(2) { border-inline-start-color: #10b981; }
         .section-card:nth-child(3) { border-inline-start-color: #f59e0b; }
         .section-card h2 {
             font-size: 1.25rem;
-            color: #0f172a;
+            color: var(--heading);
             margin-bottom: 12px;
             padding-bottom: 8px;
             border-bottom: 1px solid var(--border);
@@ -220,7 +262,7 @@
         footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
         @media (max-width: 640px) {
             .form-grid { grid-template-columns: 1fr; }
-            .lang-switcher { position: static; margin-bottom: 12px; }
+            .top-controls { position: static; justify-content: center; margin-bottom: 12px; }
             header { padding-top: 20px; }
         }
         @media print {
@@ -228,11 +270,20 @@
             .section-card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
         }
     </style>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
 </head>
 <body>
     <div class="container">
         <header>
-            <div class="lang-switcher">
+            <div class="top-controls">
+                <button type="button" id="themeToggle" class="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode">🌙 Dark</button>
                 <select aria-label="Language" onchange="window.location.href='/?lang=' + this.value">
                     <option value="en" {% if lang == 'en' %}selected{% endif %}>🇬🇧 English</option>
                     <option value="sv" {% if lang == 'sv' %}selected{% endif %}>🇸🇪 Svenska</option>
@@ -353,6 +404,26 @@
     </div>
 
     <script>
+        function updateThemeButton() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const btn = document.getElementById('themeToggle');
+            if (btn) {
+                btn.innerText = isDark ? '☀️ Light' : '🌙 Dark';
+            }
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateThemeButton();
+        }
+        updateThemeButton();
+
         function applyPreset(dest, days, season, luggage, budget, companions, children, interests) {
             document.getElementById('destination').value = dest;
             document.getElementById('days').value = days;
