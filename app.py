@@ -63,6 +63,9 @@ def index():
       "days": "3",
       "season": "Autumn / November",
       "luggage": "Carry-on backpack only (minimalist)",
+      "budget": "Mid-range (balanced value & comfort)",
+      "companions": "Solo Traveler",
+      "children": "No children",
       "interests": "History, local food, walking tours",
   }
 
@@ -71,6 +74,9 @@ def index():
     form_data["days"] = request.form.get("days", "3").strip()
     form_data["season"] = request.form.get("season", "").strip()
     form_data["luggage"] = request.form.get("luggage", "").strip()
+    form_data["budget"] = request.form.get("budget", "").strip()
+    form_data["companions"] = request.form.get("companions", "").strip()
+    form_data["children"] = request.form.get("children", "").strip()
     form_data["interests"] = request.form.get("interests", "").strip()
 
     if not form_data["destination"]:
@@ -88,17 +94,20 @@ def index():
                 - Duration: {form_data['days']} days
                 - Season/Month: {form_data['season']}
                 - Luggage constraint: {form_data['luggage']}
+                - Budget level: {form_data['budget']}
+                - Travel companions: {form_data['companions']}
+                - Children traveling: {form_data['children']}
                 - Interests: {form_data['interests']}
 
                 Structure the response clearly using Markdown with these exact sections:
                 ### 1. Day-by-Day Itinerary
-                Provide a realistic morning, afternoon, and evening plan for each day.
+                Provide a realistic morning, afternoon, and evening plan tailored to {form_data['companions']} ({form_data['children']}) and a {form_data['budget']} budget. If children are included, prioritize engaging, kid-friendly activities, interactive museums, parks, and realistic walking distances.
                 
                 ### 2. Weather & Smart Packing List
-                Tailor the packing list strictly to the season and the luggage constraint ({form_data['luggage']}). Use bullet points.
+                Tailor the packing list strictly to the season, companions ({form_data['companions']}, {form_data['children']}), and the luggage constraint ({form_data['luggage']}). Use bullet points.
                 
                 ### 3. Local Tips & Transport
-                Give 3-4 practical tips on public transport, local etiquette, and saving money.
+                Give 3-4 practical tips on public transport, family/child discounts or accessibility if applicable, local etiquette, and saving money matching a {form_data['budget']} budget.
                 """
 
         try:

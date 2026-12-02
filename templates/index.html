@@ -109,6 +109,10 @@
         }
         .result-box ul, .result-box ol { margin-left: 22px; margin-bottom: 15px; }
         footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 20px; }
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+        }
     </style>
 </head>
 <body>
@@ -150,7 +154,33 @@
                             <option value="Checked suitcase (20kg)" {% if 'Checked' in form_data.luggage %}selected{% endif %}>Checked Suitcase (20kg)</option>
                         </select>
                     </div>
-                    <div class="full-width">
+                    <div>
+                        <label for="budget">Budget Level</label>
+                        <select id="budget" name="budget">
+                            <option value="Budget / Backpacker (low cost)" {% if 'Budget' in form_data.budget %}selected{% endif %}>Budget / Backpacker</option>
+                            <option value="Mid-range (balanced value & comfort)" {% if 'Mid-range' in form_data.budget %}selected{% endif %}>Mid-range</option>
+                            <option value="Luxury (high-end dining & experiences)" {% if 'Luxury' in form_data.budget %}selected{% endif %}>Luxury</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="companions">Travel Companions</label>
+                        <select id="companions" name="companions">
+                            <option value="Solo Traveler" {% if 'Solo' in form_data.companions %}selected{% endif %}>Solo Traveler</option>
+                            <option value="Couple" {% if 'Couple' in form_data.companions %}selected{% endif %}>Couple</option>
+                            <option value="Family" {% if 'Family' in form_data.companions %}selected{% endif %}>Family</option>
+                            <option value="Group of Friends" {% if 'Group' in form_data.companions %}selected{% endif %}>Group of Friends</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="children">Number of Children</label>
+                        <select id="children" name="children">
+                            <option value="No children" {% if form_data.children == 'No children' %}selected{% endif %}>No Children (0)</option>
+                            <option value="1 child" {% if form_data.children == '1 child' %}selected{% endif %}>1 Child</option>
+                            <option value="2 children" {% if form_data.children == '2 children' %}selected{% endif %}>2 Children</option>
+                            <option value="3 or more children" {% if '3' in form_data.children %}selected{% endif %}>3+ Children</option>
+                        </select>
+                    </div>
+                    <div>
                         <label for="interests">Interests & Preferences</label>
                         <input type="text" id="interests" name="interests" value="{{ form_data.interests }}">
                     </div>
