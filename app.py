@@ -22,6 +22,9 @@ client = (
     else None
 )
 
+# Snabb in-memory cache för identiska sökningar
+RESPONSE_CACHE = {}
+
 
 def save_plan_to_s3(destination, days, content_text):
   """Sparar reseplanen i AWS S3 och returnerar en tillfällig nedladdningslänk."""
@@ -52,11 +55,29 @@ def save_plan_to_s3(destination, days, content_text):
     return None
 
 
+def parse_sections_to_html(raw_markdown):
+  """Delar upp AI-svaret i tre separata HTML-kort för snyggare visning."""
+  sections = []
+  parts = raw_markdown.split("### ")
+  for part in parts:
+    part = part.strip()
+    if not part:
+      continue
+    lines = part.split("\n", 1)
+    title = lines[0].strip()
+    body_md = lines[1].strip() if len(lines) > 1 else ""
+    body_html = markdown.markdown(body_md)
+    sections.append({"title": title, "html": body_html})
+  return sections
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
-  result_html = None
+  sections = None
+  raw_text = None
   error_message = None
   download_url = None
+  from_cache = False
 
   form_data = {
       "destination": "Prague",
@@ -86,55 +107,89 @@ def index():
           "API key is missing. Check your .env file on the server."
       )
     else:
-      try:
-        prompt = f"""
-                You are an expert travel planner and minimalist packing specialist.
-                Create a personalized travel plan in English based on these details:
-                - Destination: {form_data['destination']}
-                - Duration: {form_data['days']} days
-                - Season/Month: {form_data['season']}
-                - Luggage constraint: {form_data['luggage']}
-                - Budget level: {form_data['budget']}
-                - Travel companions: {form_data['companions']}
-                - Children traveling: {form_data['children']}
-                - Interests: {form_data['interests']}
+      cache_key = (
+          form_data["destination"].lower(),
+          form_data["days"],
+          form_data["season"].lower(),
+          form_data["luggage"],
+          form_data["budget"],
+          form_data["companions"],
+          form_data["children"],
+          form_data["interests"].lower(),
+      )
 
-                Structure the response clearly using Markdown with these exact sections:
-                ### 1. Day-by-Day Itinerary
-                Provide a realistic morning, afternoon, and evening plan tailored to {form_data['companions']} ({form_data['children']}) and a {form_data['budget']} budget. If children are included, prioritize engaging, kid-friendly activities, interactive museums, parks, and realistic walking distances.
-                
-                ### 2. Weather & Smart Packing List
-                Tailor the packing list strictly to the season, companions ({form_data['companions']}, {form_data['children']}), and the luggage constraint ({form_data['luggage']}). Use bullet points.
-                
-                ### 3. Local Tips & Transport
-                Give 3-4 practical tips on public transport, family/child discounts or accessibility if applicable, local etiquette, and saving money matching a {form_data['budget']} budget.
-                """
-
-        try:
-          response = client.models.generate_content(
-              model="gemini-3.0-flash",
-              contents=prompt,
-          )
-        except Exception:
-          response = client.models.generate_content(
-              model="gemini-3-flash-preview",
-              contents=prompt,
-          )
-
-        result_html = markdown.markdown(response.text)
+      if cache_key in RESPONSE_CACHE:
+        raw_text = RESPONSE_CACHE[cache_key]
+        from_cache = True
+        sections = parse_sections_to_html(raw_text)
         download_url = save_plan_to_s3(
-            form_data["destination"], form_data["days"], response.text
+            form_data["destination"], form_data["days"], raw_text
         )
+      else:
+        try:
+          prompt = f"""
+                    You are an expert travel planner and minimalist packing specialist.
+                    Create a concise, practical travel plan in English based on these details:
+                    - Destination: {form_data['destination']}
+                    - Duration: {form_data['days']} days
+                    - Season/Month: {form_data['season']}
+                    - Luggage constraint: {form_data['luggage']}
+                    - Budget level: {form_data['budget']}
+                    - Travel companions: {form_data['companions']}
+                    - Children traveling: {form_data['children']}
+                    - Interests: {form_data['interests']}
 
-      except Exception as e:
-        error_message = f"An error occurred while contacting Gemini AI: {str(e)}"
+                    Keep bullet points crisp and actionable (max 15-20 words per bullet).
+                    Structure the response strictly with these exact three Markdown headers:
+
+                    ### 🗺️ 1. Day-by-Day Itinerary
+                    Provide a realistic morning, afternoon, and evening plan tailored to {form_data['companions']} ({form_data['children']}) and a {form_data['budget']} budget. If children are included, prioritize engaging, kid-friendly activities and realistic walking distances.
+
+                    ### 🎒 2. Weather & Smart Packing List
+                    Include a 1-sentence weather note, then a bulleted packing list tailored strictly to the season, companions ({form_data['children']}), and luggage ({form_data['luggage']}).
+
+                    ### 💡 3. Local Tips & Transport
+                    Give 4 practical bullet points on public transport, family/child discounts if applicable, local etiquette, and saving money on a {form_data['budget']} budget.
+                    """
+
+          fast_config = types.GenerateContentConfig(
+              temperature=0.7,
+              thinking_config=types.ThinkingConfig(thinking_budget=0),
+          )
+
+          try:
+            response = client.models.generate_content(
+                model="gemini-3.0-flash",
+                contents=prompt,
+                config=fast_config,
+            )
+          except Exception:
+            response = client.models.generate_content(
+                model="gemini-3-flash-preview",
+                contents=prompt,
+                config=fast_config,
+            )
+
+          raw_text = response.text
+          RESPONSE_CACHE[cache_key] = raw_text
+          sections = parse_sections_to_html(raw_text)
+          download_url = save_plan_to_s3(
+              form_data["destination"], form_data["days"], raw_text
+          )
+
+        except Exception as e:
+          error_message = (
+              f"An error occurred while contacting Gemini AI: {str(e)}"
+          )
 
   return render_template(
       "index.html",
-      result=result_html,
+      sections=sections,
+      raw_text=raw_text,
       error=error_message,
       form_data=form_data,
       download_url=download_url,
+      from_cache=from_cache,
   )
 
 
