@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang }}" dir="{{ ui.dir }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Weekend Travel Agent | GenAI on AWS</title>
+    <title>{{ ui.title }} | GenAI on AWS</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -26,13 +26,38 @@
         }
         .container { max-width: 880px; margin: 0 auto; }
         header {
+            position: relative;
             text-align: center;
             margin-bottom: 24px;
-            padding: 28px 20px;
+            padding: 36px 20px 28px;
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%);
             color: white;
             border-radius: 14px;
             box-shadow: 0 6px 18px rgba(30, 58, 138, 0.2);
+        }
+        .lang-switcher {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+        }
+        [dir="rtl"] .lang-switcher {
+            right: auto;
+            left: 16px;
+        }
+        .lang-switcher select {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: auto;
+        }
+        .lang-switcher select option {
+            background: #1e293b;
+            color: white;
         }
         header h1 { font-size: 2rem; margin-bottom: 6px; letter-spacing: -0.5px; }
         header p { opacity: 0.9; font-size: 1rem; }
@@ -164,10 +189,10 @@
             border-radius: 14px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.04);
             margin-bottom: 18px;
-            border-left: 5px solid var(--primary);
+            border-inline-start: 5px solid var(--primary);
         }
-        .section-card:nth-child(2) { border-left-color: #10b981; }
-        .section-card:nth-child(3) { border-left-color: #f59e0b; }
+        .section-card:nth-child(2) { border-inline-start-color: #10b981; }
+        .section-card:nth-child(3) { border-inline-start-color: #f59e0b; }
         .section-card h2 {
             font-size: 1.25rem;
             color: #0f172a;
@@ -175,7 +200,7 @@
             padding-bottom: 8px;
             border-bottom: 1px solid var(--border);
         }
-        .section-card ul, .section-card ol { margin-left: 20px; }
+        .section-card ul, .section-card ol { margin-inline-start: 20px; }
         .section-card li { margin-bottom: 8px; }
         .section-card p { margin-bottom: 10px; }
         .error {
@@ -184,10 +209,14 @@
             padding: 15px;
             border-radius: 10px;
             margin-bottom: 20px;
-            border-left: 4px solid #dc2626;
+            border-inline-start: 4px solid #dc2626;
         }
         footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
-        @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .lang-switcher { position: static; margin-bottom: 12px; }
+            header { padding-top: 20px; }
+        }
         @media print {
             header, .form-card, .action-bar, footer { display: none !important; }
             .section-card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
@@ -197,8 +226,18 @@
 <body>
     <div class="container">
         <header>
-            <h1>✈️ Smart Weekend Travel Agent</h1>
-            <p>AI-Powered Itinerary & Minimalist Packing Planner hosted on AWS (EC2 + S3)</p>
+            <div class="lang-switcher">
+                <select aria-label="Language" onchange="window.location.href='/?lang=' + this.value">
+                    <option value="en" {% if lang == 'en' %}selected{% endif %}>🇬🇧 English</option>
+                    <option value="sv" {% if lang == 'sv' %}selected{% endif %}>🇸🇪 Svenska</option>
+                    <option value="tr" {% if lang == 'tr' %}selected{% endif %}>🇹🇷 Türkçe</option>
+                    <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+                    <option value="de" {% if lang == 'de' %}selected{% endif %}>🇩🇪 Deutsch</option>
+                    <option value="ar" {% if lang == 'ar' %}selected{% endif %}>🇸🇦 العربية</option>
+                </select>
+            </div>
+            <h1>✈️ {{ ui.title }}</h1>
+            <p>{{ ui.subtitle }}</p>
         </header>
 
         {% if error %}
@@ -207,74 +246,75 @@
 
         <div class="card form-card">
             <div class="presets">
-                <span>Quick Examples:</span>
-                <button type="button" class="preset-btn" onclick="applyPreset('Prague', '3', 'Autumn / November', 'Carry-on backpack only (minimalist)', 'Mid-range (balanced value & comfort)', 'Solo Traveler', 'No children', 'History, local food, walking tours')">🇨🇿 Prague Solo</button>
-                <button type="button" class="preset-btn" onclick="applyPreset('Amsterdam', '4', 'Spring / April', 'Cabin trolley bag (max 10kg)', 'Mid-range (balanced value & comfort)', 'Family', '2 children', 'Museums, canal cruise, parks, pancakes')">🇳🇱 Amsterdam Family</button>
-                <button type="button" class="preset-btn" onclick="applyPreset('Rome', '3', 'Late Summer / September', 'Carry-on backpack only (minimalist)', 'Luxury (high-end dining & experiences)', 'Couple', 'No children', 'Architecture, espresso, wine, hidden piazzas')">🇮🇹 Rome Couple</button>
+                <span>{{ ui.presets_label }}</span>
+                <button type="button" class="preset-btn" onclick="applyPreset('Prague', '3', 'Autumn / November', 'Carry-on backpack only (minimalist)', 'Mid-range (balanced value & comfort)', 'Solo Traveler', 'No children', 'History, local food, walking tours')">🇨🇿 Prague</button>
+                <button type="button" class="preset-btn" onclick="applyPreset('Amsterdam', '4', 'Spring / April', 'Cabin trolley bag (max 10kg)', 'Mid-range (balanced value & comfort)', 'Family', '2 children', 'Museums, canal cruise, parks, pancakes')">🇳🇱 Amsterdam</button>
+                <button type="button" class="preset-btn" onclick="applyPreset('Rome', '3', 'Late Summer / September', 'Carry-on backpack only (minimalist)', 'Luxury (high-end dining & experiences)', 'Couple', 'No children', 'Architecture, espresso, wine, hidden piazzas')">🇮🇹 Rome</button>
             </div>
 
-            <form method="POST" onsubmit="startLoading()">
+            <form method="POST" action="/?lang={{ lang }}" onsubmit="startLoading()">
+                <input type="hidden" name="lang" value="{{ lang }}">
                 <div class="form-grid">
                     <div>
-                        <label for="destination">Destination (City/Country)</label>
+                        <label for="destination">{{ ui.dest_label }}</label>
                         <input type="text" id="destination" name="destination" value="{{ form_data.destination }}" required>
                     </div>
                     <div>
-                        <label for="days">Number of Days</label>
+                        <label for="days">{{ ui.days_label }}</label>
                         <select id="days" name="days">
-                            <option value="2" {% if form_data.days == '2' %}selected{% endif %}>2 Days (Quick Weekend)</option>
-                            <option value="3" {% if form_data.days == '3' %}selected{% endif %}>3 Days (Long Weekend)</option>
-                            <option value="4" {% if form_data.days == '4' %}selected{% endif %}>4 Days (City Break)</option>
-                            <option value="5" {% if form_data.days == '5' %}selected{% endif %}>5 Days</option>
+                            <option value="2" {% if form_data.days == '2' %}selected{% endif %}>{{ ui.days_2 }}</option>
+                            <option value="3" {% if form_data.days == '3' %}selected{% endif %}>{{ ui.days_3 }}</option>
+                            <option value="4" {% if form_data.days == '4' %}selected{% endif %}>{{ ui.days_4 }}</option>
+                            <option value="5" {% if form_data.days == '5' %}selected{% endif %}>{{ ui.days_5 }}</option>
                         </select>
                     </div>
                     <div>
-                        <label for="season">Season / Month</label>
+                        <label for="season">{{ ui.season_label }}</label>
                         <input type="text" id="season" name="season" value="{{ form_data.season }}" required>
                     </div>
                     <div>
-                        <label for="luggage">Luggage Type</label>
+                        <label for="luggage">{{ ui.luggage_label }}</label>
                         <select id="luggage" name="luggage">
-                            <option value="Carry-on backpack only (minimalist)" {% if 'backpack' in form_data.luggage %}selected{% endif %}>Carry-on Backpack Only</option>
-                            <option value="Cabin trolley bag (max 10kg)" {% if 'trolley' in form_data.luggage %}selected{% endif %}>Cabin Trolley Bag (10kg)</option>
-                            <option value="Checked suitcase (20kg)" {% if 'Checked' in form_data.luggage %}selected{% endif %}>Checked Suitcase (20kg)</option>
+                            <option value="Carry-on backpack only (minimalist)" {% if 'backpack' in form_data.luggage %}selected{% endif %}>{{ ui.luggage_backpack }}</option>
+                            <option value="Cabin trolley bag (max 10kg)" {% if 'trolley' in form_data.luggage %}selected{% endif %}>{{ ui.luggage_trolley }}</option>
+                            <option value="Checked suitcase (20kg)" {% if 'Checked' in form_data.luggage %}selected{% endif %}>{{ ui.luggage_checked }}</option>
                         </select>
                     </div>
                     <div>
-                        <label for="budget">Budget Level</label>
+                        <label for="budget">{{ ui.budget_label }}</label>
                         <select id="budget" name="budget">
-                            <option value="Budget / Backpacker (low cost)" {% if 'Budget' in form_data.budget %}selected{% endif %}>Budget / Backpacker</option>
-                            <option value="Mid-range (balanced value & comfort)" {% if 'Mid-range' in form_data.budget %}selected{% endif %}>Mid-range</option>
-                            <option value="Luxury (high-end dining & experiences)" {% if 'Luxury' in form_data.budget %}selected{% endif %}>Luxury</option>
+                            <option value="Budget / Backpacker (low cost)" {% if 'Budget' in form_data.budget %}selected{% endif %}>{{ ui.budget_low }}</option>
+                            <option value="Mid-range (balanced value & comfort)" {% if 'Mid-range' in form_data.budget %}selected{% endif %}>{{ ui.budget_mid }}</option>
+                            <option value="Luxury (high-end dining & experiences)" {% if 'Luxury' in form_data.budget %}selected{% endif %}>{{ ui.budget_lux }}</option>
                         </select>
                     </div>
                     <div>
-                        <label for="companions">Travel Companions</label>
+                        <label for="companions">{{ ui.comp_label }}</label>
                         <select id="companions" name="companions">
-                            <option value="Solo Traveler" {% if 'Solo' in form_data.companions %}selected{% endif %}>Solo Traveler</option>
-                            <option value="Couple" {% if 'Couple' in form_data.companions %}selected{% endif %}>Couple</option>
-                            <option value="Family" {% if 'Family' in form_data.companions %}selected{% endif %}>Family</option>
-                            <option value="Group of Friends" {% if 'Group' in form_data.companions %}selected{% endif %}>Group of Friends</option>
+                            <option value="Solo Traveler" {% if 'Solo' in form_data.companions %}selected{% endif %}>{{ ui.comp_solo }}</option>
+                            <option value="Couple" {% if 'Couple' in form_data.companions %}selected{% endif %}>{{ ui.comp_couple }}</option>
+                            <option value="Family" {% if 'Family' in form_data.companions %}selected{% endif %}>{{ ui.comp_family }}</option>
+                            <option value="Group of Friends" {% if 'Group' in form_data.companions %}selected{% endif %}>{{ ui.comp_friends }}</option>
                         </select>
                     </div>
                     <div>
-                        <label for="children">Number of Children</label>
+                        <label for="children">{{ ui.children_label }}</label>
                         <select id="children" name="children">
-                            <option value="No children" {% if form_data.children == 'No children' %}selected{% endif %}>No Children (0)</option>
-                            <option value="1 child" {% if form_data.children == '1 child' %}selected{% endif %}>1 Child</option>
-                            <option value="2 children" {% if form_data.children == '2 children' %}selected{% endif %}>2 Children</option>
-                            <option value="3 or more children" {% if '3' in form_data.children %}selected{% endif %}>3+ Children</option>
+                            <option value="No children" {% if form_data.children == 'No children' %}selected{% endif %}>{{ ui.child_0 }}</option>
+                            <option value="1 child" {% if form_data.children == '1 child' %}selected{% endif %}>{{ ui.child_1 }}</option>
+                            <option value="2 children" {% if form_data.children == '2 children' %}selected{% endif %}>{{ ui.child_2 }}</option>
+                            <option value="3 or more children" {% if '3' in form_data.children %}selected{% endif %}>{{ ui.child_3 }}</option>
                         </select>
                     </div>
                     <div>
-                        <label for="interests">Interests & Preferences</label>
+                        <label for="interests">{{ ui.interests_label }}</label>
                         <input type="text" id="interests" name="interests" value="{{ form_data.interests }}">
                     </div>
                 </div>
-                <button type="submit" id="submitBtn" class="submit-btn">Generate AI Travel & Packing Plan</button>
+                <button type="submit" id="submitBtn" class="submit-btn">{{ ui.submit_btn }}</button>
                 <div id="loading" class="loading">
                     <div class="spinner"></div>
-                    <span>Generating your personalized travel plan...</span>
+                    <span>{{ ui.loading_text }}</span>
                 </div>
             </form>
         </div>
@@ -282,12 +322,12 @@
         {% if sections %}
         <div class="action-bar">
             {% if download_url %}
-            <a href="{{ download_url }}" class="btn-action btn-s3">⬇️ Download Plan (.md from AWS S3)</a>
+            <a href="{{ download_url }}" class="btn-action btn-s3">{{ ui.download_btn }}</a>
             {% endif %}
-            <button type="button" class="btn-action btn-secondary" onclick="copyPlan()">📋 Copy Plan</button>
-            <button type="button" class="btn-action btn-secondary" onclick="window.print()">🖨️ Print / Save PDF</button>
+            <button type="button" class="btn-action btn-secondary" onclick="copyPlan()">{{ ui.copy_btn }}</button>
+            <button type="button" class="btn-action btn-secondary" onclick="window.print()">{{ ui.print_btn }}</button>
             {% if from_cache %}
-            <span class="badge-cache">⚡ Instant Cache Hit</span>
+            <span class="badge-cache">{{ ui.cache_badge }}</span>
             {% endif %}
         </div>
 
@@ -321,12 +361,12 @@
             document.getElementById('loading').style.display = 'flex';
             const btn = document.getElementById('submitBtn');
             btn.disabled = true;
-            btn.innerText = 'Generating Plan...';
+            btn.innerText = '{{ ui.generating_btn }}';
         }
         function copyPlan() {
             const text = document.getElementById('rawPlanText').value;
             navigator.clipboard.writeText(text).then(() => {
-                alert('Travel plan copied to clipboard!');
+                alert('{{ ui.copied_alert }}');
             });
         }
     </script>
