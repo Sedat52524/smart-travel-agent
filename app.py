@@ -34,6 +34,9 @@ UI_TEXTS = {
             " (EC2 + S3)"
         ),
         "presets_label": "Quick Examples:",
+        "default_dest": "Prague",
+        "default_season": "Autumn / November",
+        "default_interests": "History, local food, walking tours",
         "dest_label": "Destination (City/Country)",
         "days_label": "Number of Days",
         "days_2": "2 Days (Quick Weekend)",
@@ -81,6 +84,9 @@ UI_TEXTS = {
             " S3)"
         ),
         "presets_label": "Snabbval:",
+        "default_dest": "Prag",
+        "default_season": "Höst / November",
+        "default_interests": "Historia, lokal mat, stadsvandringar",
         "dest_label": "Destination (Stad/Land)",
         "days_label": "Antal dagar",
         "days_2": "2 dagar (Snabbweekend)",
@@ -128,6 +134,9 @@ UI_TEXTS = {
             " Planlayıcı"
         ),
         "presets_label": "Hızlı Örnekler:",
+        "default_dest": "Prag",
+        "default_season": "Sonbahar / Kasım",
+        "default_interests": "Tarih, yerel yemekler, yürüyüş turları",
         "dest_label": "Gidilecek Yer (Şehir/Ülke)",
         "days_label": "Gün Sayısı",
         "days_2": "2 Gün (Hızlı Hafta Sonu)",
@@ -175,6 +184,9 @@ UI_TEXTS = {
             " S3)"
         ),
         "presets_label": "Ejemplos rápidos:",
+        "default_dest": "Praga",
+        "default_season": "Otoño / Noviembre",
+        "default_interests": "Historia, comida local, recorridos a pie",
         "dest_label": "Destino (Ciudad/País)",
         "days_label": "Número de días",
         "days_2": "2 Días (Fin de semana rápido)",
@@ -221,6 +233,9 @@ UI_TEXTS = {
             "KI-gestützter Reise- und Packplaner gehostet auf AWS (EC2 + S3)"
         ),
         "presets_label": "Schnellbeispiele:",
+        "default_dest": "Prag",
+        "default_season": "Herbst / November",
+        "default_interests": "Geschichte, lokales Essen, Stadtrundgänge",
         "dest_label": "Reiseziel (Stadt/Land)",
         "days_label": "Anzahl der Tage",
         "days_2": "2 Tage (Kurzwochenende)",
@@ -268,6 +283,9 @@ UI_TEXTS = {
             " S3)"
         ),
         "presets_label": "أمثلة سريعة:",
+        "default_dest": "براغ",
+        "default_season": "الخريف / نوفمبر",
+        "default_interests": "التاريخ، الطعام المحلي، جولات المشي",
         "dest_label": "الوجهة (المدينة / الدولة)",
         "days_label": "عدد الأيام",
         "days_2": "يومان (عطلة نهاية أسبوع سريعة)",
@@ -368,14 +386,14 @@ def index():
   ui = UI_TEXTS[lang]
 
   form_data = {
-      "destination": "Prague",
+      "destination": ui["default_dest"],
       "days": "3",
-      "season": "Autumn / November",
+      "season": ui["default_season"],
       "luggage": "Carry-on backpack only (minimalist)",
       "budget": "Mid-range (balanced value & comfort)",
       "companions": "Solo Traveler",
       "children": "No children",
-      "interests": "History, local food, walking tours",
+      "interests": ui["default_interests"],
   }
 
   if request.method == "POST":
@@ -417,12 +435,13 @@ def index():
       else:
         try:
           target_language = ui["lang_name"]
+          num_days = form_data["days"]
           prompt = f"""
                     You are an expert travel planner and minimalist packing specialist.
                     Write the ENTIRE response strictly in {target_language}.
                     Create a concise, practical travel plan based on these details:
                     - Destination: {form_data['destination']}
-                    - Duration: {form_data['days']} days
+                    - Exact Duration: {num_days} days (You MUST provide a plan for EVERY single day from Day 1 to Day {num_days})
                     - Season/Month: {form_data['season']}
                     - Luggage constraint: {form_data['luggage']}
                     - Budget level: {form_data['budget']}
@@ -431,13 +450,13 @@ def index():
                     - Interests: {form_data['interests']}
 
                     Keep bullet points crisp and actionable (max 15-20 words per bullet).
-                    Structure the response strictly with these exact three Markdown headers (translated into {target_language} as shown below):
+                    Structure the response strictly with these exact three Markdown headers:
 
                     ### {ui['sec_1']}
-                    Provide a realistic morning, afternoon, and evening plan tailored to {form_data['companions']} ({form_data['children']}) and a {form_data['budget']} budget. If children are included, prioritize engaging, kid-friendly activities and realistic walking distances.
+                    Provide a realistic morning, afternoon, and evening plan for ALL {num_days} days (Day 1 through Day {num_days}) tailored to {form_data['companions']} ({form_data['children']}) and a {form_data['budget']} budget. If children are included, prioritize engaging, kid-friendly activities and realistic walking distances.
 
                     ### {ui['sec_2']}
-                    Include a 1-sentence weather note, then a bulleted packing list tailored strictly to the season, companions ({form_data['children']}), and luggage ({form_data['luggage']}).
+                    Include a 1-sentence weather note, then a bulleted packing list tailored strictly to {num_days} days, the season, companions ({form_data['children']}), and luggage ({form_data['luggage']}).
 
                     ### {ui['sec_3']}
                     Give 4 practical bullet points on public transport, family/child discounts if applicable, local etiquette, and saving money on a {form_data['budget']} budget.
