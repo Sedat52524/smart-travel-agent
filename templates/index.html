@@ -1,454 +1,593 @@
 <!DOCTYPE html>
-<html lang="{{ lang }}" dir="{{ ui.dir }}">
+<html lang="{{ current_lang }}" dir="{{ ui.dir }}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ ui.title }} | GenAI on AWS</title>
-    <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#1e3a8a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Travel Agent">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/201/201623.png">
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --success: #16a34a;
-            --success-dark: #15803d;
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #1e293b;
-            --heading: #0f172a;
-            --label: #334155;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --input-bg: #ffffff;
-            --input-border: #cbd5e1;
-            --preset-bg: #eff6ff;
-            --preset-text: #1d4ed8;
-            --preset-border: #bfdbfe;
-            --preset-hover: #dbeafe;
-            --sec-btn-bg: #e2e8f0;
-            --sec-btn-text: #1e293b;
-            --sec-btn-hover: #cbd5e1;
-        }
-        [data-theme="dark"] {
-            --bg: #0f172a;
-            --card: #1e293b;
-            --text: #e2e8f0;
-            --heading: #f8fafc;
-            --label: #cbd5e1;
-            --muted: #94a3b8;
-            --border: #334155;
-            --input-bg: #0f172a;
-            --input-border: #475569;
-            --preset-bg: #1e3a8a;
-            --preset-text: #bfdbfe;
-            --preset-border: #2563eb;
-            --preset-hover: #1d4ed8;
-            --sec-btn-bg: #334155;
-            --sec-btn-text: #f1f5f9;
-            --sec-btn-hover: #475569;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            line-height: 1.65;
-            padding: 20px;
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
-        .container { max-width: 880px; margin: 0 auto; }
-        header {
-            position: relative;
-            text-align: center;
-            margin-bottom: 24px;
-            padding: 44px 20px 28px;
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%);
-            color: white;
-            border-radius: 14px;
-            box-shadow: 0 6px 18px rgba(30, 58, 138, 0.25);
-        }
-        .top-controls {
-            position: absolute;
-            top: 14px;
-            right: 16px;
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-        [dir="rtl"] .top-controls {
-            right: auto;
-            left: 16px;
-        }
-        .top-controls select, .theme-btn {
-            background: rgba(255, 255, 255, 0.15);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            padding: 5px 10px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            width: auto;
-            margin: 0;
-            transition: background 0.15s ease;
-        }
-        .theme-btn:hover, .top-controls select:hover {
-            background: rgba(255, 255, 255, 0.28);
-        }
-        .top-controls select option {
-            background: #1e293b;
-            color: white;
-        }
-        header h1 { font-size: 2rem; margin-bottom: 6px; letter-spacing: -0.5px; }
-        header p { opacity: 0.9; font-size: 1rem; }
-        .presets {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 18px;
-            align-items: center;
-        }
-        .presets span { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-        .preset-btn {
-            background: var(--preset-bg);
-            color: var(--preset-text);
-            border: 1px solid var(--preset-border);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            width: auto;
-            margin: 0;
-            transition: all 0.15s ease;
-        }
-        .preset-btn:hover { background: var(--preset-hover); transform: translateY(-1px); }
-        .card {
-            background: var(--card);
-            padding: 26px;
-            border-radius: 14px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-            margin-bottom: 22px;
-            border: 1px solid var(--border);
-            transition: background-color 0.25s ease, border-color 0.25s ease;
-        }
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 6px;
-            font-size: 0.88rem;
-            color: var(--label);
-        }
-        input, select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--input-border);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            background-color: var(--input-bg);
-            color: var(--text);
-            transition: border-color 0.15s, background-color 0.25s ease;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
-        }
-        .submit-btn {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.05rem;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 16px;
-            transition: opacity 0.2s;
-        }
-        .submit-btn:hover { opacity: 0.95; }
-        .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-        .loading {
-            display: none;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 16px;
-            color: var(--primary);
-            font-weight: 600;
-        }
-        .spinner {
-            width: 20px;
-            height: 20px;
-            border: 3px solid #bfdbfe;
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .action-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 20px;
-            align-items: center;
-        }
-        .btn-action {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 9px 16px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            border: none;
-            width: auto;
-            margin: 0;
-        }
-        .btn-s3 { background-color: var(--success); color: white; }
-        .btn-s3:hover { background-color: var(--success-dark); }
-        .btn-secondary { background-color: var(--sec-btn-bg); color: var(--sec-btn-text); }
-        .btn-secondary:hover { background-color: var(--sec-btn-hover); }
-        .badge-cache {
-            background-color: #fef3c7;
-            color: #92400e;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-        .section-card {
-            background: var(--card);
-            padding: 24px;
-            border-radius: 14px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-            margin-bottom: 18px;
-            border: 1px solid var(--border);
-            border-inline-start: 5px solid var(--primary);
-            transition: background-color 0.25s ease, border-color 0.25s ease;
-        }
-        .section-card:nth-child(2) { border-inline-start-color: #10b981; }
-        .section-card:nth-child(3) { border-inline-start-color: #f59e0b; }
-        .section-card h2 {
-            font-size: 1.25rem;
-            color: var(--heading);
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--border);
-        }
-        .section-card ul, .section-card ol { margin-inline-start: 20px; }
-        .section-card li { margin-bottom: 8px; }
-        .section-card p { margin-bottom: 10px; }
-        .error {
-            background-color: #fee2e2;
-            color: #b91c1c;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            border-inline-start: 4px solid #dc2626;
-        }
-        footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
-        @media (max-width: 640px) {
-            .form-grid { grid-template-columns: 1fr; }
-            .top-controls { position: static; justify-content: center; margin-bottom: 12px; }
-            header { padding-top: 20px; }
-        }
-        @media print {
-            header, .form-card, .action-bar, footer { display: none !important; }
-            .section-card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
-        }
-    </style>
-    <script>
-        (function() {
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            if (savedTheme === 'dark') {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        })();
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>{{ ui.title }} | Gemini AI + AWS</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon-192.png') }}" />
+  <style>
+    :root {
+      --bg-color: #0b1120;
+      --card-bg: #1e293b;
+      --input-bg: #0f172a;
+      --text-color: #f8fafc;
+      --muted-text: #94a3b8;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --primary-grad: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      --btn-bg: #2563eb;
+      --btn-hover: #1d4ed8;
+      --pill-bg: #1d4ed8;
+    }
+
+    body.light-mode {
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --input-bg: #f8fafc;
+      --text-color: #0f172a;
+      --muted-text: #475569;
+      --border-color: rgba(15, 23, 42, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      padding: 24px 16px 60px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* Hero Header */
+    .hero-card {
+      background: var(--primary-grad);
+      border-radius: 16px;
+      padding: 20px 24px 32px;
+      color: #ffffff;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.25);
+      margin-bottom: 24px;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .control-btn,
+    .lang-select {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.35);
+      color: #ffffff;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .control-btn:hover,
+    .lang-select:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .aws-btn {
+      background-color: #232F3E;
+      color: #FF9900;
+      border-color: rgba(255, 153, 0, 0.45);
+    }
+
+    .tf-btn {
+      background-color: #5C4EE5;
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .lang-select option {
+      background-color: #1e293b;
+      color: #ffffff;
+    }
+
+    .hero-title-wrap {
+      text-align: center;
+    }
+
+    .hero-title-wrap h1 {
+      font-size: 1.95rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-title-wrap p {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Main Form Card */
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      margin-bottom: 24px;
+    }
+
+    .quick-examples {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      color: var(--muted-text);
+    }
+
+    .example-pill {
+      background-color: var(--pill-bg);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .example-pill:hover {
+      opacity: 0.88;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted-text);
+    }
+
+    .form-group input,
+    .form-group select {
+      background-color: var(--input-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #3b82f6;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 22px;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 10px;
+      background-color: var(--btn-bg);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .submit-btn:hover {
+      background-color: var(--btn-hover);
+    }
+
+    /* Output Results */
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .action-btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--input-bg);
+      color: var(--text-color);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .action-btn:hover {
+      border-color: #3b82f6;
+    }
+
+    .s3-badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .section-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .section-card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+      color: #60a5fa;
+    }
+
+    body.light-mode .section-card h2 {
+      color: #1d4ed8;
+    }
+
+    .section-card ul,
+    .section-card ol {
+      padding-left: 22px;
+      margin-top: 8px;
+    }
+
+    .section-card li,
+    .section-card p {
+      margin-bottom: 8px;
+    }
+
+    .error-box {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #f87171;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* AWS & Terraform Modals */
+    .cloud-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .cloud-modal-box {
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      max-width: 640px;
+      width: 100%;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .cloud-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .cloud-modal-close {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .cloud-modal-box pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      margin-top: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    @media print {
+      .hero-card,
+      .form-card,
+      .result-actions {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <div class="top-controls">
-                <button type="button" id="themeToggle" class="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode">🌙 Dark</button>
-                <select aria-label="Language" onchange="window.location.href='/?lang=' + this.value">
-                    <option value="en" {% if lang == 'en' %}selected{% endif %}>🇬🇧 English</option>
-                    <option value="sv" {% if lang == 'sv' %}selected{% endif %}>🇸🇪 Svenska</option>
-                    <option value="tr" {% if lang == 'tr' %}selected{% endif %}>🇹🇷 Türkçe</option>
-                    <option value="es" {% if lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
-                    <option value="de" {% if lang == 'de' %}selected{% endif %}>🇩🇪 Deutsch</option>
-                    <option value="ar" {% if lang == 'ar' %}selected{% endif %}>🇸🇦 العربية</option>
-                </select>
-            </div>
-            <h1>✈️ {{ ui.title }}</h1>
-            <p>{{ ui.subtitle }}</p>
-        </header>
+  <div class="container">
+    <!-- Top Banner -->
+    <header class="hero-card">
+      <div class="top-controls">
+        <button type="button" class="control-btn aws-btn" onclick="openCloudModal('awsModal')">
+          ☁️ AWS Architecture
+        </button>
+        <button type="button" class="control-btn tf-btn" onclick="openCloudModal('tfModal')">
+          🏗️ Terraform IaC
+        </button>
+        <button type="button" id="themeToggle" class="control-btn" onclick="toggleTheme()">
+          ☀️ Light
+        </button>
+        <select class="lang-select" aria-label="Language" onchange="window.location.href='/?lang=' + this.value">
+          <option value="en" {% if current_lang == 'en' %}selected{% endif %}>🇬🇧 English</option>
+          <option value="sv" {% if current_lang == 'sv' %}selected{% endif %}>🇸🇪 Svenska</option>
+          <option value="tr" {% if current_lang == 'tr' %}selected{% endif %}>🇹🇷 Türkçe</option>
+          <option value="es" {% if current_lang == 'es' %}selected{% endif %}>🇪🇸 Español</option>
+          <option value="de" {% if current_lang == 'de' %}selected{% endif %}>🇩🇪 Deutsch</option>
+          <option value="ar" {% if current_lang == 'ar' %}selected{% endif %}>🇸🇦 العربية</option>
+        </select>
+      </div>
 
-        {% if error %}
-        <div class="error"><strong>Error:</strong> {{ error }}</div>
+      <div class="hero-title-wrap">
+        <h1>✈️ {{ ui.title }}</h1>
+        <p>{{ ui.subtitle }}</p>
+      </div>
+    </header>
+
+    {% if error %}
+      <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <!-- Input Form -->
+    <section class="card form-card">
+      <div class="quick-examples">
+        <span>{{ ui.quick_examples }}</span>
+        <button type="button" class="example-pill" onclick="fillExample('Prague', 'Autumn / November', 'History, local food, walking tours')">🇨🇿 Prague</button>
+        <button type="button" class="example-pill" onclick="fillExample('Amsterdam', 'Spring / April', 'Canals, museums, local cafes')">🇳🇱 Amsterdam</button>
+        <button type="button" class="example-pill" onclick="fillExample('Rome', 'Autumn / October', 'Ancient landmarks, espresso, street food')">🇮🇹 Rome</button>
+      </div>
+
+      <form method="POST" action="/?lang={{ current_lang }}" onsubmit="showLoading()">
+        <input type="hidden" name="lang" value="{{ current_lang }}" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="destination">{{ ui.dest_label }}</label>
+            <input type="text" id="destination" name="destination" value="{{ form_data.destination or 'Prague' }}" required />
+          </div>
+
+          <div class="form-group">
+            <label for="days">{{ ui.days_label }}</label>
+            <select id="days" name="days">
+              <option value="2 Days (Weekend)" {% if form_data.days == '2 Days (Weekend)' %}selected{% endif %}>2 Days (Weekend)</option>
+              <option value="3 Days (Long Weekend)" {% if not form_data.days or form_data.days == '3 Days (Long Weekend)' %}selected{% endif %}>3 Days (Long Weekend)</option>
+              <option value="4 Days (Extended Trip)" {% if form_data.days == '4 Days (Extended Trip)' %}selected{% endif %}>4 Days (Extended Trip)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="season">{{ ui.season_label }}</label>
+            <input type="text" id="season" name="season" value="{{ form_data.season or 'Autumn / November' }}" required />
+          </div>
+
+          <div class="form-group">
+            <label for="bag">{{ ui.bag_label }}</label>
+            <select id="bag" name="bag">
+              <option value="Carry-on Backpack Only" {% if not form_data.bag or form_data.bag == 'Carry-on Backpack Only' %}selected{% endif %}>Carry-on Backpack Only</option>
+              <option value="Cabin Trolley (10 kg)" {% if form_data.bag == 'Cabin Trolley (10 kg)' %}selected{% endif %}>Cabin Trolley (10 kg)</option>
+              <option value="Checked Luggage (20 kg)" {% if form_data.bag == 'Checked Luggage (20 kg)' %}selected{% endif %}>Checked Luggage (20 kg)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="budget">{{ ui.budget_label }}</label>
+            <select id="budget" name="budget">
+              <option value="Budget / Backpacker" {% if form_data.budget == 'Budget / Backpacker' %}selected{% endif %}>Budget / Backpacker</option>
+              <option value="Mid-range" {% if not form_data.budget or form_data.budget == 'Mid-range' %}selected{% endif %}>Mid-range</option>
+              <option value="Comfort / Luxury" {% if form_data.budget == 'Comfort / Luxury' %}selected{% endif %}>Comfort / Luxury</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="companions">{{ ui.companions_label }}</label>
+            <select id="companions" name="companions">
+              <option value="Solo Traveler" {% if not form_data.companions or form_data.companions == 'Solo Traveler' %}selected{% endif %}>Solo Traveler</option>
+              <option value="Couple" {% if form_data.companions == 'Couple' %}selected{% endif %}>Couple</option>
+              <option value="Family" {% if form_data.companions == 'Family' %}selected{% endif %}>Family</option>
+              <option value="Friends" {% if form_data.companions == 'Friends' %}selected{% endif %}>Friends</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="children">{{ ui.children_label }}</label>
+            <select id="children" name="children">
+              <option value="No Children (0)" {% if not form_data.children or form_data.children == 'No Children (0)' %}selected{% endif %}>No Children (0)</option>
+              <option value="1 Child" {% if form_data.children == '1 Child' %}selected{% endif %}>1 Child</option>
+              <option value="2 Children" {% if form_data.children == '2 Children' %}selected{% endif %}>2 Children</option>
+              <option value="3+ Children" {% if form_data.children == '3+ Children' %}selected{% endif %}>3+ Children</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="interests">{{ ui.interests_label }}</label>
+            <input type="text" id="interests" name="interests" value="{{ form_data.interests or 'History, local food, walking tours' }}" />
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">{{ ui.submit_btn }}</button>
+      </form>
+    </section>
+
+    <!-- Generated Travel Plan -->
+    {% if sections %}
+      <section id="resultsSection">
+        {% if s3_filename %}
+          <div class="s3-badge">✅ Saved to Amazon S3: {{ s3_filename }}</div>
         {% endif %}
 
-        <div class="card form-card">
-            <div class="presets">
-                <span>{{ ui.presets_label }}</span>
-                <button type="button" class="preset-btn" onclick="applyPreset('Prague', '3', 'Autumn / November', 'Carry-on backpack only (minimalist)', 'Mid-range (balanced value & comfort)', 'Solo Traveler', 'No children', 'History, local food, walking tours')">🇨🇿 Prague</button>
-                <button type="button" class="preset-btn" onclick="applyPreset('Amsterdam', '4', 'Spring / April', 'Cabin trolley bag (max 10kg)', 'Mid-range (balanced value & comfort)', 'Family', '2 children', 'Museums, canal cruise, parks, pancakes')">🇳🇱 Amsterdam</button>
-                <button type="button" class="preset-btn" onclick="applyPreset('Rome', '3', 'Late Summer / September', 'Carry-on backpack only (minimalist)', 'Luxury (high-end dining & experiences)', 'Couple', 'No children', 'Architecture, espresso, wine, hidden piazzas')">🇮🇹 Rome</button>
-            </div>
-
-            <form method="POST" action="/?lang={{ lang }}" onsubmit="startLoading()">
-                <input type="hidden" name="lang" value="{{ lang }}">
-                <div class="form-grid">
-                    <div>
-                        <label for="destination">{{ ui.dest_label }}</label>
-                        <input type="text" id="destination" name="destination" value="{{ form_data.destination }}" required>
-                    </div>
-                    <div>
-                        <label for="days">{{ ui.days_label }}</label>
-                        <select id="days" name="days">
-                            <option value="2" {% if form_data.days == '2' %}selected{% endif %}>{{ ui.days_2 }}</option>
-                            <option value="3" {% if form_data.days == '3' %}selected{% endif %}>{{ ui.days_3 }}</option>
-                            <option value="4" {% if form_data.days == '4' %}selected{% endif %}>{{ ui.days_4 }}</option>
-                            <option value="5" {% if form_data.days == '5' %}selected{% endif %}>{{ ui.days_5 }}</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="season">{{ ui.season_label }}</label>
-                        <input type="text" id="season" name="season" value="{{ form_data.season }}" required>
-                    </div>
-                    <div>
-                        <label for="luggage">{{ ui.luggage_label }}</label>
-                        <select id="luggage" name="luggage">
-                            <option value="Carry-on backpack only (minimalist)" {% if 'backpack' in form_data.luggage %}selected{% endif %}>{{ ui.luggage_backpack }}</option>
-                            <option value="Cabin trolley bag (max 10kg)" {% if 'trolley' in form_data.luggage %}selected{% endif %}>{{ ui.luggage_trolley }}</option>
-                            <option value="Checked suitcase (20kg)" {% if 'Checked' in form_data.luggage %}selected{% endif %}>{{ ui.luggage_checked }}</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="budget">{{ ui.budget_label }}</label>
-                        <select id="budget" name="budget">
-                            <option value="Budget / Backpacker (low cost)" {% if 'Budget' in form_data.budget %}selected{% endif %}>{{ ui.budget_low }}</option>
-                            <option value="Mid-range (balanced value & comfort)" {% if 'Mid-range' in form_data.budget %}selected{% endif %}>{{ ui.budget_mid }}</option>
-                            <option value="Luxury (high-end dining & experiences)" {% if 'Luxury' in form_data.budget %}selected{% endif %}>{{ ui.budget_lux }}</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="companions">{{ ui.comp_label }}</label>
-                        <select id="companions" name="companions">
-                            <option value="Solo Traveler" {% if 'Solo' in form_data.companions %}selected{% endif %}>{{ ui.comp_solo }}</option>
-                            <option value="Couple" {% if 'Couple' in form_data.companions %}selected{% endif %}>{{ ui.comp_couple }}</option>
-                            <option value="Family" {% if 'Family' in form_data.companions %}selected{% endif %}>{{ ui.comp_family }}</option>
-                            <option value="Group of Friends" {% if 'Group' in form_data.companions %}selected{% endif %}>{{ ui.comp_friends }}</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="children">{{ ui.children_label }}</label>
-                        <select id="children" name="children">
-                            <option value="No children" {% if form_data.children == 'No children' %}selected{% endif %}>{{ ui.child_0 }}</option>
-                            <option value="1 child" {% if form_data.children == '1 child' %}selected{% endif %}>{{ ui.child_1 }}</option>
-                            <option value="2 children" {% if form_data.children == '2 children' %}selected{% endif %}>{{ ui.child_2 }}</option>
-                            <option value="3 or more children" {% if '3' in form_data.children %}selected{% endif %}>{{ ui.child_3 }}</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="interests">{{ ui.interests_label }}</label>
-                        <input type="text" id="interests" name="interests" value="{{ form_data.interests }}">
-                    </div>
-                </div>
-                <button type="submit" id="submitBtn" class="submit-btn">{{ ui.submit_btn }}</button>
-                <div id="loading" class="loading">
-                    <div class="spinner"></div>
-                    <span>{{ ui.loading_text }}</span>
-                </div>
-            </form>
+        <div class="result-actions">
+          <button type="button" class="action-btn" onclick="copyPlan()">📋 Copy Plan</button>
+          <button type="button" class="action-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+          {% if raw_markdown %}
+            <textarea id="rawMarkdownBox" style="display:none;">{{ raw_markdown }}</textarea>
+          {% endif %}
         </div>
 
-        {% if sections %}
-        <div class="action-bar">
-            {% if download_url %}
-            <a href="{{ download_url }}" class="btn-action btn-s3">{{ ui.download_btn }}</a>
-            {% endif %}
-            <button type="button" class="btn-action btn-secondary" onclick="copyPlan()">{{ ui.copy_btn }}</button>
-            <button type="button" class="btn-action btn-secondary" onclick="window.print()">{{ ui.print_btn }}</button>
-            {% if from_cache %}
-            <span class="badge-cache">{{ ui.cache_badge }}</span>
-            {% endif %}
-        </div>
+        {% for sec in sections %}
+          <article class="section-card">
+            <h2>{{ sec.title }}</h2>
+            <div>{{ sec.html | safe }}</div>
+          </article>
+        {% endfor %}
+      </section>
+    {% endif %}
+  </div>
 
-        <div>
-            {% for sec in sections %}
-            <div class="section-card">
-                <h2>{{ sec.title }}</h2>
-                {{ sec.html | safe }}
-            </div>
-            {% endfor %}
-        </div>
-
-        <textarea id="rawPlanText" style="display:none;">{{ raw_text }}</textarea>
-        {% endif %}
-
-        <footer>Built with Python Flask, Google Gemini API & AWS (EC2 + S3)</footer>
+  <!-- AWS Architecture Modal -->
+  <div id="awsModal" class="cloud-modal-overlay" onclick="closeCloudModal(event, 'awsModal')">
+    <div class="cloud-modal-box">
+      <div class="cloud-modal-header">
+        <h3 style="margin: 0;">☁️ AWS Cloud Architecture (eu-north-1)</h3>
+        <button type="button" class="cloud-modal-close" onclick="document.getElementById('awsModal').style.display='none'">&times;</button>
+      </div>
+      <ul style="line-height: 1.75; padding-left: 20px;">
+        <li><strong>Compute (EC2):</strong> Amazon Linux 2023 (<code>t3.micro</code>) hosted in Europe (Stockholm).</li>
+        <li><strong>Web Stack:</strong> Nginx reverse proxy (port 80) forwarding traffic to Gunicorn (port 8000) &amp; Python Flask.</li>
+        <li><strong>Storage (S3):</strong> Generated Markdown itineraries saved automatically to <code>smart-travel-plans-sedat-2026</code> via <code>boto3</code>.</li>
+        <li><strong>Security (IAM &amp; SG):</strong> Keyless authentication through an attached IAM Role (<code>EC2-TravelAgent-S3-Role</code>) and strict port 22/80 firewall rules.</li>
+      </ul>
     </div>
+  </div>
 
-    <script>
-        function updateThemeButton() {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const btn = document.getElementById('themeToggle');
-            if (btn) {
-                btn.innerText = isDark ? '☀️ Light' : '🌙 Dark';
-            }
-        }
-        function toggleTheme() {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            if (isDark) {
-                document.documentElement.removeAttribute('data-theme');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                localStorage.setItem('theme', 'dark');
-            }
-            updateThemeButton();
-        }
-        updateThemeButton();
+  <!-- Terraform IaC Modal -->
+  <div id="tfModal" class="cloud-modal-overlay" onclick="closeCloudModal(event, 'tfModal')">
+    <div class="cloud-modal-box">
+      <div class="cloud-modal-header">
+        <h3 style="margin: 0;">🏗️ Terraform Infrastructure as Code</h3>
+        <button type="button" class="cloud-modal-close" onclick="document.getElementById('tfModal').style.display='none'">&times;</button>
+      </div>
+      <p style="margin-top: 0; font-size: 0.92rem;">
+        The entire AWS environment is defined declaratively in <code>terraform/main.tf</code> for automated, reproducible cloud provisioning:
+      </p>
+      <pre>provider "aws" {
+  region = "eu-north-1"
+}
 
-        function applyPreset(dest, days, season, luggage, budget, companions, children, interests) {
-            document.getElementById('destination').value = dest;
-            document.getElementById('days').value = days;
-            document.getElementById('season').value = season;
-            document.getElementById('luggage').value = luggage;
-            document.getElementById('budget').value = budget;
-            document.getElementById('companions').value = companions;
-            document.getElementById('children').value = children;
-            document.getElementById('interests').value = interests;
-        }
-        function startLoading() {
-            document.getElementById('loading').style.display = 'flex';
-            const btn = document.getElementById('submitBtn');
-            btn.disabled = true;
-            btn.innerText = '{{ ui.generating_btn }}';
-        }
-        function copyPlan() {
-            const text = document.getElementById('rawPlanText').value;
-            navigator.clipboard.writeText(text).then(() => {
-                alert('{{ ui.copied_alert }}');
-            });
-        }
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/static/sw.js');
-        }
-    </script>
+resource "aws_s3_bucket" "travel_plans" {
+  bucket = "smart-travel-plans-sedat-2026"
+}
+
+resource "aws_instance" "travel_agent_server" {
+  ami                    = data.aws_ami.al2023.id
+  instance_type          = "t3.micro"
+  iam_instance_profile   = aws_iam_instance_profile.ec2_profile.name
+  vpc_security_group_ids = [aws_security_group.web_sg.id]
+}</pre>
+    </div>
+  </div>
+
+  <script>
+    function applySavedTheme() {
+      const saved = localStorage.getItem("theme");
+      const btn = document.getElementById("themeToggle");
+      if (saved === "light") {
+        document.body.classList.add("light-mode");
+        btn.textContent = "🌙 Dark";
+      } else {
+        document.body.classList.remove("light-mode");
+        btn.textContent = "☀️ Light";
+      }
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle("light-mode");
+      localStorage.setItem("theme", isLight ? "light" : "dark");
+      document.getElementById("themeToggle").textContent = isLight ? "🌙 Dark" : "☀️ Light";
+    }
+
+    function fillExample(dest, season, interests) {
+      document.getElementById("destination").value = dest;
+      document.getElementById("season").value = season;
+      document.getElementById("interests").value = interests;
+    }
+
+    function showLoading() {
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Generating AI Travel & Packing Plan...";
+    }
+
+    function copyPlan() {
+      const box = document.getElementById("rawMarkdownBox");
+      const text = box ? box.value : document.getElementById("resultsSection").innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Travel plan copied to clipboard!");
+      });
+    }
+
+    function openCloudModal(id) {
+      document.getElementById(id).style.display = "flex";
+    }
+
+    function closeCloudModal(event, id) {
+      if (event.target.id === id) {
+        document.getElementById(id).style.display = "none";
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("{{ url_for('static', filename='sw.js') }}").catch(() => {});
+    }
+
+    applySavedTheme();
+  </script>
 </body>
 </html>
