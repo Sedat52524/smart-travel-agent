@@ -1,8 +1,4 @@
 # Smart Weekend Travel Agent
-![AWS](https://img.shields.io/badge/AWS-EC2%20%7C%20S3%20%7C%20IAM-232F3E?style=for-the-badge&logo=amazon-aws&logoColor=white)
-![Terraform](https://img.shields.io/badge/Terraform-Infrastructure%20as%20Code-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)
-![Python](https://img.shields.io/badge/Python-Flask-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Gemini AI](https://img.shields.io/badge/Google-Gemini%20API-4285F4?style=for-the-badge&logo=google&logoColor=white)
 
 ## 1. Project Overview & Purpose
 The **Smart Weekend Travel Agent** is a cloud-hosted, AI-powered web application designed to generate tailored weekend travel itineraries and minimalist carry-on packing lists based on user preferences. The primary objective of the project is to simplify trip planning and prevent overpacking by combining Generative AI with structured travel parameters such as destination, duration, season, luggage constraints, budget, travel companions, children, and personal interests.
